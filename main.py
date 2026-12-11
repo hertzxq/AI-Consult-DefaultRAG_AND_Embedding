@@ -114,9 +114,9 @@ def main():
         return
 
     llm = ChatOpenAI(
-        model=os.environ["CHAT_MODEL"],    # gpt-4o-mini
+        model=os.environ["CHAT_MODEL"],
         api_key=os.environ["CHAT_MODEL_API_KEY"],  # ключ Tokenator из .env
-        base_url=os.environ["OPENAI_BASE_URL"],    # https://api.tokenator.top/v1
+        base_url=os.environ["OPENAI_BASE_URL"],
         use_responses_api=False,
         timeout=20,
         max_retries=0,
@@ -130,13 +130,6 @@ def main():
                 print(f"ID: {id} | Distance: {distance:.4f}")
                 print(content)
                 print("---------------------")
-        if "agent" in sys.argv:
-            result = agent.invoke({"messages": [
-                {"role": "user", "content": question}
-            ]})
-
-            print(result)
-            print(result["messages"][-1].text)
         else:
             print(answer(question, llm))
 
