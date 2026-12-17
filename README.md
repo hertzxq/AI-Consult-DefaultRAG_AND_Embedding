@@ -1,12 +1,30 @@
 # AI Consult
 
-A command-line RAG prototype for SaaS support. Ask a troubleshooting question and get a Russian-language answer with IDs for the knowledge-base passages it used. Run search mode to inspect the retrieved documents and their distances directly.
+Консольный помощник для поддержки SaaS-сервиса. Отвечает на русском языке со ссылками на фрагменты документации. В режиме поиска можно посмотреть, какие тексты получит языковая модель.
 
-The indexer embeds each [sample Markdown document](data/docs/) and stores it in PostgreSQL with pgvector. At query time, `main.py` retrieves up to five documents by cosine distance and passes them to the chat model through LangChain. The prompt asks the model to say when the knowledge base has no answer.
+**Python · LangChain · PostgreSQL · pgvector**
 
-## Run locally
+![Вывод режима поиска с тестовыми данными](docs/search.png)
 
-Requires Python 3.12, Docker, and an OpenAI-compatible provider that supports chat and 768-dimensional embeddings. This example uses Tokenator.
+На примере показан вывод CLI для документов из репозитория. Результаты поиска подставлены для демонстрации, идентификаторы и расстояния условные.
+
+## Что попробовать
+
+| Команда | Назначение |
+| --- | --- |
+| `python main.py index` | Загрузить [Markdown-документы](data/docs/) в PostgreSQL. Повторный запуск добавит дубликаты. |
+| `python main.py search` | Ввести «Как восстановить пароль?» и посмотреть найденные фрагменты. Чем меньше расстояние, тем ближе документ к запросу. |
+| `python main.py` | Повторить вопрос и сопоставить номера источников в ответе с выдачей поиска. |
+
+## Как устроен поиск
+
+[Индексатор](main.py) сохраняет каждый документ целиком вместе с вектором из 768 чисел. Для вопроса вычисляется вектор той же размерности. PostgreSQL выбирает до пяти ближайших документов по косинусному расстоянию.
+
+В режиме ответа LangChain передаёт модели тексты и идентификаторы документов. Инструкция просит указать источники в квадратных скобках и сообщить, если в базе нет ответа. Проверить обоснованность ответа можно через режим поиска.
+
+## Запуск
+
+Нужны Python 3.12, Docker и OpenAI-совместимый провайдер с поддержкой чата и эмбеддингов размерности 768. В примере используется Tokenator.
 
 ```bash
 python -m venv .venv
@@ -21,7 +39,7 @@ docker run -d --name ai-consult-db \
   pgvector/pgvector:pg17
 ```
 
-Create `.env` next to `main.py`.
+Создайте файл `.env` рядом с `main.py`.
 
 ```dotenv
 CHAT_MODEL_API_KEY=your_tokenator_key
@@ -32,13 +50,11 @@ EMBEDDING_DIMENSIONS=768
 DATABASE_URL=postgresql://course:course@127.0.0.1:55433/ai_course
 ```
 
-When PostgreSQL is ready, index the documents once and open the CLI.
+Дождитесь готовности PostgreSQL, загрузите документы и запустите чат.
 
 ```bash
 python main.py index
 python main.py
 ```
 
-Try «Как восстановить пароль?» or «Какие лимиты у API?». To inspect the retrieved context, run `python main.py search`. Press **Ctrl+C** to exit. Indexing the same documents again creates duplicate rows.
-
-For a service implementation with streaming, tool calls, and request routing, see [AI Assistant](https://github.com/hertzxq/AI-Assistant).
+Для выхода нажмите **Ctrl+C**. Версия с API, потоковой передачей ответов и инструментами доступна в [AI Assistant](https://github.com/hertzxq/AI-Assistant).
